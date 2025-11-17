@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Location Test – Severna Park Area</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+      color: #222;
+      background: #f5f5f7;
+    }
+    body {
+      margin: 0;
+      padding: 1rem;
+    }
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem 2rem;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+    }
+    h1 {
+      margin-top: 0;
+      font-size: 1.5rem;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .controls label {
+      font-size: 0.9rem;
+      color: #444;
+    }
+    .search-input {
+      flex: 1 1 200px;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 0.95rem;
+    }
+    button {
+      padding: 0.4rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      background: #f0f0f5;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 0.75rem;
+    }
+
+    .list {
+      margin-top: 0.5rem;
+    }
+    .item-card {
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      padding: 0.6rem 0.7rem;
+      margin-bottom: 0.5rem;
+      background: #fafafa;
+    }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .item-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+    .item-location {
+      font-size: 0.8rem;
+      color: #555;
+    }
+    .item-notes {
+      font-size: 0.86rem;
+      color: #444;
+      margin-bottom: 0.25rem;
+    }
+    .item-meta {
+      font-size: 0.78rem;
+      color: #666;
+    }
+    .item-distance {
+      font-weight: 600;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .no-results {
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      color: #999;
+      font-style: italic;
+    }
+    @media (max-width: 600px) {
+      .page {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <h1>Location Test – Severna Park Area</h1>
+  <div class="subtitle">
+    Test geolocation, 30-mile radius, and sorting by closest to farthest.
+  </div>
+
+  <div class="controls">
+    <label for="search">Search:</label>
+    <input
+      type="text"
+      id="search"
+      class="search-input"
+      placeholder="Type 'winery', 'Annapolis', etc."
+    />
+  </div>
+
+  <div class="controls">
+    <button id="useLocationBtn" type="button">Use my location (30 miles)</button>
+    <button id="clearLocationBtn" type="button">Clear location filter</button>
+    <button id="sortByDistanceBtn" type="button" disabled>Sort by distance (near → far)</button>
+  </div>
+
+  <div class="meta-row">
+    <div>Visible places: <span id="visibleCount">0</span></div>
+    <div id="locationMeta"></div>
+  </div>
+
+  <div class="list" id="placesList">
+    <!-- NEAR SEVERNA PARK -->
+    <article
+      class="item-card"
+      data-lat="39.0704"
+      data-lng="-76.5452"
+      data-search="Severna Park Home base severna park md test point"
+    >
+      <div class="item-header">
+        <div class="item-name">Severna Park – Home Base</div>
+        <div class="item-location">Severna Park, MD</div>
+      </div>
+      <div class="item-notes">
+        Anchor point for testing – this should show as ~0 to a couple miles away
+        when you are in/near Severna Park.
+      </div>
+      <div class="item-meta">
+        <div class="item-distance"></div>
+      </div>
+    </article>
+
+    <article
+      class="item-card"
+      data-lat="38.9784"
+      data-lng="-76.4928"
+      data-search="Annapolis Waterfront annapolis md nearby"
+    >
+      <div class="item-header">
+        <div class="item-name">Annapolis Waterfront</div>
+        <div class="item-location">Annapolis, MD</div>
+      </div>
+      <div class="item-notes">
+        Close test point – should be within 10 miles of Severna Park.
+      </div>
+      <div class="item-meta">
+        <div class="item-distance"></div>
+      </div>
+    </article>
+
+    <!-- WITHIN ~30 MILES -->
+    <article
+      class="item-card"
+      data-lat="39.2904"
+      data-lng="-76.6122"
+      data-search="Baltimore Inner Harbor baltimore md city farther but under 30 miles"
+    >
+      <div class="item-header">
+        <div class="item-name">Baltimore – Inner Harbor</div>
+        <div class="item-location">Baltimore, MD</div>
+      </div>
+      <div class="item-notes">
+        Should be farther than Annapolis, but still under ~30 miles from Severna Park.
+      </div>
+      <div class="item-meta">
+        <div class="item-distance"></div>
+      </div>
+    </article>
+
+    <!-- BORDERLINE / JUST AROUND 30 MILES -->
+    <article
+      class="item-card"
+      data-lat="38.8951"
+      data-lng="-77.0364"
+      data-search="Washington DC Mall washington dc borderline 30 miles test"
+    >
+      <div class="item-header">
+        <div class="item-name">Washington, DC – National Mall</div>
+        <div class="item-location">Washington, DC</div>
+      </div>
+      <div class="item-notes">
+        Test point roughly around the 30-mile mark – good to see how your radius feels.
+      </div>
+      <div class="item-meta">
+        <div class="item-distance"></div>
+      </div>
+    </article>
+
+    <!-- FAR AWAY -->
+    <article
+      class="item-card"
+      data-lat="40.73061"
+      data-lng="-73.935242"
+      data-search="New York City far away test point nyc new york city"
+    >
+      <div class="item-header">
+        <div class="item-name">New York City – Far Test</div>
+        <div class="item-location">New York, NY</div>
+      </div>
+      <div class="item-notes">
+        Farther-away point to prove the 30-mile filter hides distant locations.
+      </div>
+      <div class="item-meta">
+        <div class="item-distance"></div>
+      </div>
+    </article>
+  </div>
+
+  <div class="no-results hidden" id="noResults">
+    No places match your current filters.
+  </div>
+</div>
+
+<script>
+  (function () {
+    const searchInput = document.getElementById("search");
+    const visibleCountEl = document.getElementById("visibleCount");
+    const noResultsEl = document.getElementById("noResults");
+    const useLocationBtn = document.getElementById("useLocationBtn");
+    const clearLocationBtn = document.getElementById("clearLocationBtn");
+    const sortByDistanceBtn = document.getElementById("sortByDistanceBtn");
+    const locationMetaEl = document.getElementById("locationMeta");
+    const listEl = document.getElementById("placesList");
+
+    const RADIUS_MILES = 30;
+    const allItems = Array.from(document.querySelectorAll(".item-card"));
+
+    // Store original index so we can restore order if needed
+    allItems.forEach((item, index) => {
+      item.dataset.originalIndex = index.toString();
+    });
+
+    let userLocation = null; // { lat, lng }
+
+    function toRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    // Haversine distance in miles
+    function distanceMiles(lat1, lon1, lat2, lon2) {
+      const R = 3958.8; // Earth radius in miles
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) *
+          Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function updateVisibleCount() {
+      let visible = 0;
+      allItems.forEach((item) => {
+        if (!item.classList.contains("hidden")) visible++;
+      });
+      visibleCountEl.textContent = visible.toString();
+      noResultsEl.classList.toggle("hidden", visible > 0);
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      allItems.forEach((item) => {
+        let matchesSearch = true;
+        let matchesDistance = true;
+        const distanceEl = item.querySelector(".item-distance");
+
+        // SEARCH
+        if (query) {
+          const haystack =
+            (item.getAttribute("data-search") || "").toLowerCase();
+          matchesSearch = haystack.indexOf(query) !== -1;
+        }
+
+        // DISTANCE FILTER
+        if (userLocation) {
+          const lat = parseFloat(item.getAttribute("data-lat"));
+          const lng = parseFloat(item.getAttribute("data-lng"));
+
+          if (isNaN(lat) || isNaN(lng)) {
+            matchesDistance = false;
+            if (distanceEl) distanceEl.textContent = "";
+            item.dataset.distance = "";
+          } else {
+            const d = distanceMiles(
+              userLocation.lat,
+              userLocation.lng,
+              lat,
+              lng
+            );
+            item.dataset.distance = d.toString();
+            if (distanceEl) {
+              distanceEl.textContent = d.toFixed(1) + " miles away";
+            }
+            matchesDistance = d <= RADIUS_MILES;
+          }
+        } else {
+          // No location filter – clear distance and distance data
+          if (distanceEl) distanceEl.textContent = "";
+          item.dataset.distance = "";
+        }
+
+        if (matchesSearch && matchesDistance) {
+          item.classList.remove("hidden");
+        } else {
+          item.classList.add("hidden");
+        }
+      });
+
+      updateVisibleCount();
+    }
+
+    function sortByDistance() {
+      if (!userLocation) {
+        // If there is no user location, sort back to original index
+        const sorted = [...allItems].sort((a, b) => {
+          return (
+            parseInt(a.dataset.originalIndex, 10) -
+            parseInt(b.dataset.originalIndex, 10)
+          );
+        });
+        sorted.forEach((item) => listEl.appendChild(item));
+        return;
+      }
+
+      const itemsWithDistance = [...allItems].filter(
+        (item) => item.dataset.distance && !isNaN(parseFloat(item.dataset.distance))
+      );
+
+      const sorted = [...itemsWithDistance].sort((a, b) => {
+        const da = parseFloat(a.dataset.distance);
+        const db = parseFloat(b.dataset.distance);
+        return da - db;
+      });
+
+      // Append distance-sorted items first, then any without distance
+      sorted.forEach((item) => listEl.appendChild(item));
+      allItems
+        .filter((item) => !item.dataset.distance)
+        .forEach((item) => listEl.appendChild(item));
+    }
+
+    // INITIAL: show all
+    allItems.forEach((item) => item.classList.remove("hidden"));
+    updateVisibleCount();
+
+    // SEARCH INPUT
+    searchInput.addEventListener("input", function () {
+      applyFilters();
+      if (userLocation) sortByDistance();
+    });
+
+    // USE MY LOCATION
+    useLocationBtn.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        alert("Geolocation is not supported in this browser.");
+        return;
+      }
+
+      useLocationBtn.disabled = true;
+      useLocationBtn.textContent = "Getting location…";
+
+      navigator.geolocation.getCurrentPosition(
+        function (pos) {
+          userLocation = {
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+          };
+          locationMetaEl.textContent =
+            "Filtering to places within " +
+            RADIUS_MILES +
+            " miles of your current location.";
+          useLocationBtn.textContent = "Use my location (30 miles)";
+          useLocationBtn.disabled = false;
+          sortByDistanceBtn.disabled = false;
+
+          applyFilters();
+          sortByDistance();
+        },
+        function (err) {
+          console.warn("Geolocation error:", err);
+          alert("Could not get your location: " + err.message);
+          useLocationBtn.textContent = "Use my location (30 miles)";
+          useLocationBtn.disabled = false;
+        }
+      );
+    });
+
+    // CLEAR LOCATION
+    clearLocationBtn.addEventListener("click", function () {
+      userLocation = null;
+      locationMetaEl.textContent = "";
+      sortByDistanceBtn.disabled = true;
+
+      // Restore original order
+      const sorted = [...allItems].sort((a, b) => {
+        return (
+          parseInt(a.dataset.originalIndex, 10) -
+          parseInt(b.dataset.originalIndex, 10)
+        );
+      });
+      sorted.forEach((item) => {
+        item.dataset.distance = "";
+        const distanceEl = item.querySelector(".item-distance");
+        if (distanceEl) distanceEl.textContent = "";
+        listEl.appendChild(item);
+      });
+
+      applyFilters();
+    });
+
+    // MANUAL SORT BUTTON
+    sortByDistanceBtn.addEventListener("click", function () {
+      if (!userLocation) return;
+      sortByDistance();
+    });
+  })();
+</script>
+</body>
+</html>
